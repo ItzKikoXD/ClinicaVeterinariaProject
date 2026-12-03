@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PedidoConsulta extends Model
 {
+    protected $table = 'pedidos_consulta';
+
     protected $fillable = [
         'nome_tutor', 'email', 'telefone', 'nome_animal', 'tipo_animal',
         'especialidade_id', 'veterinario_id', 'data_preferida', 'hora_preferida', 'mensagem', 'estado',
