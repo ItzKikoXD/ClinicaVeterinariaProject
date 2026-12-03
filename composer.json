@@ -5,8 +5,8 @@
   "keywords": ["laravel", "veterinaria"],
   "license": "MIT",
   "require": {
-    "php": "^8.2",
-    "laravel/framework": "^11.0",
+    "php": "^8.3",
+    "laravel/framework": "^13.0",
     "laravel/tinker": "^2.9"
   },
   "require-dev": {

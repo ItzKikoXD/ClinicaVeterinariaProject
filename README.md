@@ -13,7 +13,7 @@ Portal Laravel MVC para apresentar a equipa clínica e as especialidades da VetC
 
 ## Execução local
 
-Requisitos: PHP 8.2+, Composer, extensões `pdo_mysql`, `mbstring`, `openssl` e MySQL. A folha de estilos está servida diretamente de `public/css`, por isso não é necessário um passo de compilação frontend.
+Requisitos: PHP 8.3+, Composer, extensões `pdo_mysql`, `mbstring`, `openssl` e MySQL. A folha de estilos está servida diretamente de `public/css`, por isso não é necessário um passo de compilação frontend.
 
 ```sh
 composer install
