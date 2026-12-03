@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\Especialidade;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
@@ -21,7 +20,8 @@ class DatabaseSeeder extends Seeder
         $this->call(VeterinarioSeeder::class);
 
         $password = env('ADMIN_PASSWORD');
-        if (! $password) throw new RuntimeException('Defina ADMIN_PASSWORD antes de executar os seeders.');
-        User::updateOrCreate(['email' => env('ADMIN_EMAIL', 'admin@vetcare.pt')], ['name' => env('ADMIN_NAME', 'Administrador VetCare'), 'password' => $password, 'role' => 'admin']);
+        if ($password) {
+            User::updateOrCreate(['email' => env('ADMIN_EMAIL', 'admin@vetcare.pt')], ['name' => env('ADMIN_NAME', 'Administrador VetCare'), 'password' => $password, 'role' => 'admin']);
+        }
     }
 }

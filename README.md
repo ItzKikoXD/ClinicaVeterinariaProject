@@ -23,14 +23,14 @@ php artisan migrate --seed
 php artisan serve
 ```
 
-Configurar no `.env` a ligação MySQL, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_UPLOAD_PRESET` e `ADMIN_PASSWORD`. O seeder cria a conta administrativa com `ADMIN_EMAIL`/`ADMIN_PASSWORD`; definir uma palavra-passe forte antes de executar em produção. Registos públicos recebem sempre o papel `user`. O formulário de contacto envia para `MAIL_FROM_ADDRESS`; o mailer de exemplo usa `log`, portanto configurar SMTP (`MAIL_MAILER=smtp` e credenciais `MAIL_*`) para entrega real.
+Configurar no `.env` a ligação MySQL, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_UPLOAD_PRESET` e `ADMIN_PASSWORD`. O seeder cria a conta administrativa com `ADMIN_EMAIL`/`ADMIN_PASSWORD` quando a palavra-passe está definida; definir uma palavra-passe forte antes de executar em produção. Registos públicos recebem sempre o papel `user`. O formulário de contacto envia para `MAIL_FROM_ADDRESS`; o mailer de exemplo usa `log`, portanto configurar SMTP (`MAIL_MAILER=smtp` e credenciais `MAIL_*`) para entrega real.
 
 ## Deploy
 
 1. Criar uma base MySQL no Aiven e preencher as credenciais no serviço Render. Aiven pode exigir TLS; disponibilizar o certificado CA como secret file e definir `MYSQL_ATTR_SSL_CA` para o respetivo caminho.
 2. Criar um upload preset unsigned no Cloudinary e definir as duas variáveis `CLOUDINARY_*`.
 3. Enviar o repositório para GitHub, ligar o repositório ao Render e usar o `render.yaml`/Dockerfile.
-4. Executar `php artisan migrate --seed` no shell do serviço uma vez. Confirmar `APP_URL` e registar a URL pública.
+4. No arranque, o contentor executa `migrate --seed` automaticamente contra Aiven. Confirmar `APP_URL` e registar a URL pública.
 5. Criar credenciais de teste e incluí-las no email de entrega apenas depois de confirmar o funcionamento do serviço.
 
 ## Relatório
