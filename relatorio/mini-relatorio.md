@@ -1,38 +1,126 @@
-# Mini-relatório — VetCare Clínica Veterinária
+# Escola Superior de Tecnologias e Gestão
 
-> Completar os campos entre parênteses antes da entrega e aplicar o modelo de capa CTeSP pedido pelo docente.
+## CTeSP em Tecnologias e Programação de Sistemas de Informação
 
-## Identificação
+### Aplicações Centradas em Redes · Projeto final
 
-- **Aluno:** (nome e número)
-- **Curso/unidade curricular:** CTeSP Tecnologias e Programação de Sistemas de Informação — Aplicações Centradas em Redes
-- **Tema:** Gestão e divulgação de uma clínica veterinária
-- **Links:** GitHub (preencher) · Render (preencher)
+<br><br>
 
-## Apresentação do projeto
+# VetCare
+## Plataforma web de uma clínica veterinária
 
-A VetCare é uma aplicação web para divulgar a equipa e os serviços de uma clínica veterinária e gerir os respetivos registos. Os modelos principais são **Especialidade** e **Veterinário**: uma especialidade pode ter vários veterinários e cada veterinário pertence a uma especialidade. O perfil do veterinário inclui nome, biografia, email, telefone e URL da fotografia.
+<br><br>
 
-Visitantes podem consultar listas, filtrar e ordenar resultados, ver detalhes públicos e contactar a clínica. Utilizadores autenticados têm acesso à área reservada. Apenas administradores podem criar, editar ou eliminar especialidades e veterinários. Contas registadas publicamente recebem o papel de utilizador, nunca o de administrador.
+**Aluno:** (preencher nome completo)  
+**Número:** (preencher número de aluno)  
+**Docente:** (confirmar docente da turma: Hugo Perdigão ou Filipe Ornelas)  
+**Ano letivo:** 2026/2027  
+**Data de entrega:** 04/12/2026  
+**Local e data:** Funchal, dezembro de 2026
 
-## Decisões de implementação
+<br><br>
 
-- Laravel segue MVC; migrations e relações Eloquent mantêm integridade entre especialidades e veterinários.
-- O fluxo de autenticação Blade segue o scaffold do Laravel Breeze. O middleware de papel limita a gestão ao administrador.
-- A apresentação pública tem um layout comum e mostra um veterinário aleatório como destaque em cada pedido de página.
-- Pesquisa por nome/biografia e filtro por especialidade, ordenação ascendente/descendente e paginação facilitam a consulta em dispositivos diferentes.
-- A imagem é armazenada como URL do Cloudinary para não guardar ficheiros binários na base de dados.
-- MySQL no Aiven e aplicação Docker no Render permitem disponibilizar a aplicação; configuração sensível fica em variáveis de ambiente.
+**Projeto online:** [VetCare no Render](https://clinicaveterinariaproject.onrender.com/)  
+**Repositório:** [ClinicaVeterinariaProject no GitHub](https://github.com/ItzKikoXD/ClinicaVeterinariaProject) (branch de deploy: `Teste`)
 
-## Log de atividade
+---
+
+# 1. Identificação e objetivo
+
+O projeto VetCare é uma aplicação web para apresentar uma clínica veterinária, a sua equipa e as respetivas especialidades, permitindo também gerir esses conteúdos e receber pedidos de consulta.
+
+A aplicação foi desenvolvida no âmbito da unidade curricular **Aplicações Centradas em Redes**, do CTeSP em Tecnologias e Programação de Sistemas de Informação. O projeto é individual e utiliza o tema Clínica Veterinária.
+
+# 2. Apresentação da aplicação
+
+## 2.1 Modelos e relações
+
+O modelo **Especialidade** guarda o nome e a descrição de cada área clínica. O modelo **Veterinário** guarda nome, biografia, email, telefone, fotografia e a especialidade a que pertence. A relação é de um-para-muitos: uma especialidade pode ter vários veterinários e cada veterinário pertence a uma especialidade.
+
+O modelo **PedidoConsulta** regista os pedidos enviados pelos visitantes. Cada pedido pertence a uma especialidade e pode indicar, opcionalmente, um veterinário dessa mesma especialidade. A escolha de veterinário é opcional para que a clínica possa encaminhar o pedido quando o tutor não tem preferência.
+
+As relações estão definidas nas migrations e nos modelos Eloquent. As chaves estrangeiras impedem a eliminação de especialidades ainda referenciadas por veterinários ou pedidos; o veterinário de preferência de um pedido pode ser removido sem apagar o pedido.
+
+## 2.2 Áreas e funcionalidades
+
+### Área pública
+
+- Página inicial com apresentação da clínica, especialidades, equipa e um veterinário aleatório em destaque.
+- Listas e páginas de detalhe públicas para especialidades e veterinários.
+- Pesquisa de veterinários por nome ou biografia, filtro por especialidade, ordenação ascendente/descendente e paginação.
+- Formulário de contacto.
+- Formulário de pedido de consulta com contacto do tutor, nome e tipo de animal, especialidade, veterinário opcional, data e hora pretendidas e mensagem adicional.
+- Upload das fotografias dos veterinários para o Cloudinary.
+
+### Área reservada e administração
+
+O registo e o login são implementados com o fluxo Blade do Laravel Breeze. Um registo público recebe sempre o papel `user`; não é possível escolher o papel de administrador no formulário.
+
+Utilizadores autenticados acedem à sua área reservada. Apenas utilizadores com o papel `admin` podem criar, editar e eliminar especialidades e veterinários, bem como consultar e gerir pedidos de consulta.
+
+Os pedidos começam no estado **pendente**. O administrador pode marcá-los como **confirmado** ou **cancelado**, ou eliminá-los. Enviar o formulário não confirma automaticamente uma consulta: a clínica deve contactar o tutor para confirmar a disponibilidade.
+
+## 2.3 Regras de negócio
+
+1. As páginas de especialidades, veterinários e contactos são públicas.
+2. Só um administrador gere especialidades, veterinários e pedidos de consulta.
+3. Cada veterinário pertence a uma especialidade.
+4. Um pedido pode indicar um veterinário apenas se este pertencer à especialidade selecionada.
+5. A data pretendida não pode ser anterior ao dia do pedido.
+6. Uma especialidade com veterinários ou pedidos associados não pode ser eliminada.
+7. Uma conta registada publicamente não recebe privilégios de administrador.
+8. Um destaque aleatório é escolhido para as páginas públicas em cada pedido de página.
+
+# 3. Tecnologias e opções tomadas
+
+- **Laravel 13 e PHP 8.3:** framework MVC usado nas rotas, controllers, validação, autenticação e vistas Blade.
+- **MySQL no Aiven:** guarda utilizadores, especialidades, veterinários e pedidos de consulta. As migrations criam as tabelas no arranque do contentor.
+- **Cloudinary:** guarda fotografias como URLs, evitando guardar ficheiros binários na base de dados. O widget limita os uploads locais a JPG, JPEG, PNG e WebP, com máximo de 5 MB; o preset unsigned também restringe os formatos aceites.
+- **Docker e Render:** empacotam e publicam a aplicação. As variáveis de configuração e credenciais são definidas no Render, não no repositório.
+- **Layout Blade comum:** mantém cabeçalho, destaque, mensagens e rodapé consistentes nas páginas.
+- **Interface responsiva:** adapta navegação, cartões, formulários e grelhas a ecrãs móveis.
+- **Pedidos de consulta:** são registados como pedidos pendentes para não sugerir que a disponibilidade está automaticamente confirmada.
+- **Contacto por email:** o formulário usa o mailer Laravel. Para envio efetivo, o ambiente de produção tem de estar configurado com credenciais SMTP; sem SMTP, o mailer de exemplo pode apenas escrever a mensagem no log.
+
+# 4. Implementação e validação
+
+As migrations e seeders foram executadas no deploy. A página pública foi aberta no Render, e o upload de uma imagem para o Cloudinary foi confirmado durante a configuração. A aplicação está publicada no endereço indicado na capa.
+
+Antes da entrega, confirmar manualmente:
+
+- pedir uma consulta e confirmar que o pedido aparece na administração como pendente;
+- mudar o estado do pedido e verificar que o tutor e os dados escolhidos aparecem corretamente;
+- criar, editar e eliminar uma especialidade sem registos associados;
+- criar, editar e eliminar um veterinário e confirmar a especialidade no detalhe público;
+- confirmar que a aplicação impede eliminar especialidades com referências;
+- testar pesquisa, filtro, ordenação, paginação, destaque aleatório e upload de imagem;
+- confirmar que um utilizador normal não vê nem acede às ações administrativas;
+- verificar o envio real do formulário de contacto após configurar SMTP.
+
+# 5. Log de atividade
 
 | Data | Trabalho efetuado |
 |---|---|
-| (dd/mm/aaaa) | (descrever implementação, decisões, validação e deploy realizados nesse dia) |
+| 03/12/2026 | Análise do enunciado e definição do tema VetCare e dos modelos Especialidade e Veterinário. |
+| 03/12/2026 | Implementação da aplicação Laravel: migrations, relações Eloquent, autenticação, permissões, CRUD, páginas públicas, pesquisa, ordenação, paginação, contacto e layout responsivo. |
+| 03/12/2026 | Configuração do deploy Docker no Render, ligação MySQL ao Aiven, uploads de imagens ao Cloudinary e correção da ligação SSL e dos URLs HTTPS através do proxy do Render. |
+| 03/12/2026 | Implementação de pedidos de consulta com estado pendente e gestão administrativa; preparação deste relatório. Publicação desta última alteração no Render ainda por confirmar. |
 
-## Acesso de demonstração
+# 6. Dados para a apresentação
 
-- **Administrador:** (email e palavra-passe de demonstração; preencher após configurar)
-- **Utilizador:** (email e palavra-passe de demonstração; preencher após registo)
+- **URL do projeto:** https://clinicaveterinariaproject.onrender.com/
+- **Repositório GitHub:** https://github.com/ItzKikoXD/ClinicaVeterinariaProject
+- **Conta de administrador:** usar `ADMIN_EMAIL` e uma palavra-passe de demonstração forte configurada no Render.
+- **Conta de utilizador:** registar uma conta de teste através da página pública de registo.
 
-Não publicar palavras-passe pessoais ou reutilizadas. Criar contas específicas para a apresentação e removê-las/rodar as credenciais depois da avaliação.
+As credenciais devem ser de demonstração, não reutilizadas, e devem ser enviadas apenas no email de entrega solicitado pelo docente. Nunca incluir passwords, chaves API ou passwords do Aiven neste relatório nem no repositório.
+
+---
+
+## Elementos a completar pelo aluno antes de exportar para PDF
+
+- Substituir os campos de nome e número de aluno na capa.
+- Confirmar qual dos docentes corresponde à turma.
+- Atualizar o log com a data em que o pedido de consulta for publicado e testado no Render.
+- Confirmar os testes manuais acima e registar o resultado.
+- Aplicar o modelo oficial de capa académica CTeSP fornecido pela escola e exportar o relatório final para PDF.

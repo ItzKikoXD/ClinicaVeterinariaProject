@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class PedidoConsulta extends Model
+{
+    protected $fillable = [
+        'nome_tutor', 'email', 'telefone', 'nome_animal', 'tipo_animal',
+        'especialidade_id', 'veterinario_id', 'data_preferida', 'hora_preferida', 'mensagem', 'estado',
+    ];
+
+    protected function casts(): array
+    {
+        return ['data_preferida' => 'date'];
+    }
+
+    public function especialidade(): BelongsTo
+    {
+        return $this->belongsTo(Especialidade::class);
+    }
+
+    public function veterinario(): BelongsTo
+    {
+        return $this->belongsTo(Veterinario::class);
+    }
+}

@@ -39,7 +39,9 @@ class EspecialidadeController extends Controller
 
     public function destroy(Especialidade $especialidade): RedirectResponse
     {
-        if ($especialidade->veterinarios()->exists()) return back()->with('error', 'Transfira ou remova primeiro os veterinários desta especialidade.');
+        if ($especialidade->veterinarios()->exists() || $especialidade->pedidosConsulta()->exists()) {
+            return back()->with('error', 'Transfira ou remova primeiro os veterinários e pedidos de consulta desta especialidade.');
+        }
         $especialidade->delete();
         return redirect()->route('especialidades.index')->with('success', 'Especialidade eliminada.');
     }

@@ -13,4 +13,9 @@ class Especialidade extends Model
     {
         return $this->hasMany(Veterinario::class);
     }
+
+    public function pedidosConsulta(): HasMany
+    {
+        return $this->hasMany(PedidoConsulta::class);
+    }
 }

@@ -8,13 +8,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link href="{{ asset('css/app.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/appointments.css') }}" rel="stylesheet">
     @stack('head')
 </head>
 <body>
 <div class="announcement">Cuidamos de quem faz parte da família <span>✳</span> Marque uma consulta: +351 291 000 100</div>
 <header class="site-header"><a class="brand" href="{{ route('home') }}"><span class="brand-mark">✳</span><span>vetcare<small>CLÍNICA VETERINÁRIA</small></span></a>
     <button class="menu-toggle" aria-label="Abrir menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
-    <nav class="nav-links"><a href="{{ route('home') }}">Início</a><a href="{{ route('especialidades.index') }}">Especialidades</a><a href="{{ route('veterinarios.index') }}">A nossa equipa</a><a href="{{ route('contactos.index') }}">Contactos</a>
+    <nav class="nav-links"><a href="{{ route('home') }}">Início</a><a href="{{ route('especialidades.index') }}">Especialidades</a><a href="{{ route('veterinarios.index') }}">A nossa equipa</a><a href="{{ route('consultas.create') }}">Marcar consulta</a><a href="{{ route('contactos.index') }}">Contactos</a>
         @auth<a class="nav-action" href="{{ route('area.dashboard') }}">Olá, {{ Str::before(auth()->user()->name, ' ') }}</a><form method="POST" action="{{ route('logout') }}" class="inline-form">@csrf<button class="nav-text-button">Sair</button></form>
         @else<a class="nav-login" href="{{ route('login') }}">Área reservada <span>↗</span></a>@endauth
     </nav>
