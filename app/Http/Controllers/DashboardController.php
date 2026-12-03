@@ -18,6 +18,8 @@ class DashboardController extends Controller
 
         if (auth()->user()->role === 'admin') {
             $dados['pedidosPendentes'] = PedidoConsulta::where('estado', 'pendente')->count();
+        } else {
+            $dados['pedidosUtilizador'] = PedidoConsulta::where('user_id', auth()->id())->count();
         }
 
         return view('area.dashboard', $dados);

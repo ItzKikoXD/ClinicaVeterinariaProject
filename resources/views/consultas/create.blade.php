@@ -16,7 +16,7 @@
         <div class="appointment-note"><span>✳</span><p><strong>Precisa de ajuda?</strong><br>Ligue-nos para <a href="tel:+351291000100">+351 291 000 100</a>.</p></div>
     </div>
 
-    <form class="appointment-form" method="POST" action="{{ route('consultas.store') }}">
+    <form class="appointment-form" method="POST" action="{{ route('area.consultas.store') }}">
         @csrf
         <span class="eyebrow">DADOS DO TUTOR</span>
         @if($errors->any())
@@ -25,10 +25,10 @@
         @if(session('success'))<div class="notice success">{{ session('success') }}</div>@endif
 
         <div class="two-fields">
-            <label>Nome<input name="nome_tutor" value="{{ old('nome_tutor') }}" required minlength="2" maxlength="100" autocomplete="name">@error('nome_tutor')<small class="field-error">{{ $message }}</small>@enderror</label>
+            <label>Nome<input name="nome_tutor" value="{{ old('nome_tutor', auth()->user()->name) }}" required minlength="2" maxlength="100" autocomplete="name">@error('nome_tutor')<small class="field-error">{{ $message }}</small>@enderror</label>
             <label>Telefone<input type="tel" name="telefone" value="{{ old('telefone') }}" required minlength="6" maxlength="30" autocomplete="tel">@error('telefone')<small class="field-error">{{ $message }}</small>@enderror</label>
         </div>
-        <label>Email<input type="email" name="email" value="{{ old('email') }}" required maxlength="190" autocomplete="email">@error('email')<small class="field-error">{{ $message }}</small>@enderror</label>
+        <label>Email<input type="email" name="email" value="{{ old('email', auth()->user()->email) }}" required maxlength="190" autocomplete="email">@error('email')<small class="field-error">{{ $message }}</small>@enderror</label>
 
         <span class="eyebrow form-eyebrow">SOBRE O ANIMAL</span>
         <div class="two-fields">

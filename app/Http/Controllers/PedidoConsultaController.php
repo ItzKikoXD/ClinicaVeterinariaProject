@@ -46,10 +46,34 @@ class PedidoConsultaController extends Controller
             'data_preferida.after_or_equal' => 'A data pretendida não pode ser anterior a hoje.',
         ]);
 
+        $data['user_id'] = $request->user()->id;
         $data['estado'] = 'pendente';
         PedidoConsulta::create($data);
 
-        return redirect()->route('consultas.create')->with('success', 'Pedido registado. A clínica entrará em contacto para confirmar a consulta.');
+        return redirect()->route('area.consultas.mine')->with('success', 'Pedido registado. A clínica entrará em contacto para confirmar a consulta.');
+    }
+
+    public function myRequests(): View
+    {
+        return view('area.consultas.mine', [
+            'pedidos' => PedidoConsulta::with(['especialidade', 'veterinario'])
+                ->where('user_id', auth()->id())
+                ->orderByDesc('created_at')
+                ->paginate(10),
+        ]);
+    }
+
+    public function cancelMine(Request $request, PedidoConsulta $pedidoConsulta): RedirectResponse
+    {
+        abort_unless((int) $pedidoConsulta->user_id === (int) $request->user()->id, 404);
+
+        if ($pedidoConsulta->estado !== 'pendente') {
+            return back()->with('error', 'Só podes cancelar pedidos que ainda estejam pendentes.');
+        }
+
+        $pedidoConsulta->update(['estado' => 'cancelado']);
+
+        return back()->with('success', 'Pedido de consulta cancelado.');
     }
 
     public function index(): View

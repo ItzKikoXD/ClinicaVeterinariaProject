@@ -37,9 +37,9 @@ A aplicação foi desenvolvida no âmbito da unidade curricular **Aplicações C
 
 O modelo **Especialidade** guarda o nome e a descrição de cada área clínica. O modelo **Veterinário** guarda nome, biografia, email, telefone, fotografia e a especialidade a que pertence. A relação é de um-para-muitos: uma especialidade pode ter vários veterinários e cada veterinário pertence a uma especialidade.
 
-O modelo **PedidoConsulta** regista os pedidos enviados pelos visitantes. Cada pedido pertence a uma especialidade e pode indicar, opcionalmente, um veterinário dessa mesma especialidade. A escolha de veterinário é opcional para que a clínica possa encaminhar o pedido quando o tutor não tem preferência.
+O modelo **PedidoConsulta** regista os pedidos enviados por utilizadores autenticados. Cada pedido pertence à conta que o criou e a uma especialidade; pode indicar, opcionalmente, um veterinário dessa mesma especialidade. A escolha de veterinário é opcional para que a clínica possa encaminhar o pedido quando o tutor não tem preferência. Um utilizador pode consultar apenas os seus pedidos e cancelar os que ainda estejam pendentes.
 
-As relações estão definidas nas migrations e nos modelos Eloquent. As chaves estrangeiras impedem a eliminação de especialidades ainda referenciadas por veterinários ou pedidos; o veterinário de preferência de um pedido pode ser removido sem apagar o pedido.
+As relações estão definidas nas migrations e nos modelos Eloquent. Uma conta pode ter vários pedidos; cada pedido pertence a um utilizador. As chaves estrangeiras impedem a eliminação de especialidades ainda referenciadas por veterinários ou pedidos; o veterinário de preferência de um pedido pode ser removido sem apagar o pedido. Os pedidos existentes antes da associação a contas mantêm `user_id` vazio e continuam disponíveis para o administrador.
 
 ## 2.2 Áreas e funcionalidades
 
@@ -49,27 +49,30 @@ As relações estão definidas nas migrations e nos modelos Eloquent. As chaves 
 - Listas e páginas de detalhe públicas para especialidades e veterinários.
 - Pesquisa de veterinários por nome ou biografia, filtro por especialidade, ordenação ascendente/descendente e paginação.
 - Formulário de contacto.
-- Formulário de pedido de consulta com contacto do tutor, nome e tipo de animal, especialidade, veterinário opcional, data e hora pretendidas e mensagem adicional.
+- Formulário autenticado de pedido de consulta com contacto do tutor, nome e tipo de animal, especialidade, veterinário opcional, data e hora pretendidas e mensagem adicional.
+- Histórico privado dos pedidos do próprio utilizador, com possibilidade de cancelar pedidos ainda pendentes.
 - Upload das fotografias dos veterinários para o Cloudinary.
 
 ### Área reservada e administração
 
 O registo e o login são implementados com o fluxo Blade do Laravel Breeze. Um registo público recebe sempre o papel `user`; não é possível escolher o papel de administrador no formulário.
 
-Utilizadores autenticados acedem à sua área reservada. Apenas utilizadores com o papel `admin` podem criar, editar e eliminar especialidades e veterinários, bem como consultar e gerir pedidos de consulta.
+Utilizadores autenticados acedem à sua área reservada, podem pedir consultas e consultar/cancelar apenas os pedidos associados à sua conta. Apenas utilizadores com o papel `admin` podem criar, editar e eliminar especialidades e veterinários, bem como consultar e gerir todos os pedidos de consulta.
 
 Os pedidos começam no estado **pendente**. O administrador pode marcá-los como **confirmado** ou **cancelado**, ou eliminá-los. Enviar o formulário não confirma automaticamente uma consulta: a clínica deve contactar o tutor para confirmar a disponibilidade.
 
 ## 2.3 Regras de negócio
 
 1. As páginas de especialidades, veterinários e contactos são públicas.
-2. Só um administrador gere especialidades, veterinários e pedidos de consulta.
-3. Cada veterinário pertence a uma especialidade.
-4. Um pedido pode indicar um veterinário apenas se este pertencer à especialidade selecionada.
-5. A data pretendida não pode ser anterior ao dia do pedido.
-6. Uma especialidade com veterinários ou pedidos associados não pode ser eliminada.
-7. Uma conta registada publicamente não recebe privilégios de administrador.
-8. Um destaque aleatório é escolhido para as páginas públicas em cada pedido de página.
+2. O formulário de pedido de consulta e o histórico pessoal exigem autenticação.
+3. Um utilizador consulta e cancela apenas os pedidos associados à sua conta; só o administrador gere todos os pedidos.
+4. Só um administrador gere especialidades e veterinários.
+5. Cada veterinário pertence a uma especialidade.
+6. Um pedido pode indicar um veterinário apenas se este pertencer à especialidade selecionada.
+7. A data pretendida não pode ser anterior ao dia do pedido.
+8. Uma especialidade com veterinários ou pedidos associados não pode ser eliminada.
+9. Uma conta registada publicamente não recebe privilégios de administrador.
+10. Um destaque aleatório é escolhido para as páginas públicas em cada pedido de página.
 
 # 3. Tecnologias e opções tomadas
 
@@ -79,7 +82,7 @@ Os pedidos começam no estado **pendente**. O administrador pode marcá-los como
 - **Docker e Render:** empacotam e publicam a aplicação. As variáveis de configuração e credenciais são definidas no Render, não no repositório.
 - **Layout Blade comum:** mantém cabeçalho, destaque, mensagens e rodapé consistentes nas páginas.
 - **Interface responsiva:** adapta navegação, cartões, formulários e grelhas a ecrãs móveis.
-- **Pedidos de consulta:** são registados como pedidos pendentes para não sugerir que a disponibilidade está automaticamente confirmada.
+- **Pedidos de consulta:** exigem uma conta para permitir histórico pessoal; são registados como pendentes para não sugerir que a disponibilidade está automaticamente confirmada. O utilizador acompanha apenas os seus próprios pedidos.
 - **Contacto por email:** o formulário usa o mailer Laravel. Para envio efetivo, o ambiente de produção tem de estar configurado com credenciais SMTP; sem SMTP, o mailer de exemplo pode apenas escrever a mensagem no log.
 
 # 4. Implementação e validação
@@ -88,7 +91,8 @@ As migrations e seeders foram executadas no deploy. A página pública foi abert
 
 Antes da entrega, confirmar manualmente:
 
-- pedir uma consulta e confirmar que o pedido aparece na administração como pendente;
+- registar um utilizador, pedir uma consulta e confirmar que o pedido aparece no histórico dessa conta e na administração como pendente;
+- confirmar que um utilizador não consegue consultar pedidos pertencentes a outra conta;
 - mudar o estado do pedido e verificar que o tutor e os dados escolhidos aparecem corretamente;
 - criar, editar e eliminar uma especialidade sem registos associados;
 - criar, editar e eliminar um veterinário e confirmar a especialidade no detalhe público;
@@ -104,7 +108,7 @@ Antes da entrega, confirmar manualmente:
 | 03/12/2026 | Análise do enunciado e definição do tema VetCare e dos modelos Especialidade e Veterinário. |
 | 03/12/2026 | Implementação da aplicação Laravel: migrations, relações Eloquent, autenticação, permissões, CRUD, páginas públicas, pesquisa, ordenação, paginação, contacto e layout responsivo. |
 | 03/12/2026 | Configuração do deploy Docker no Render, ligação MySQL ao Aiven, uploads de imagens ao Cloudinary e correção da ligação SSL e dos URLs HTTPS através do proxy do Render. |
-| 03/12/2026 | Implementação de pedidos de consulta com estado pendente e gestão administrativa; preparação deste relatório. Publicação desta última alteração no Render ainda por confirmar. |
+| 03/12/2026 | Implementação de pedidos de consulta associados a utilizadores autenticados, histórico pessoal, cancelamento de pedidos pendentes e gestão administrativa; atualização deste relatório. Publicação desta última alteração no Render ainda por confirmar. |
 
 # 6. Dados para a apresentação
 

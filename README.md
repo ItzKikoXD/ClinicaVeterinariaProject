@@ -5,8 +5,8 @@ Portal Laravel MVC para apresentar a equipa clínica e as especialidades da VetC
 ## Funcionalidades previstas
 
 - Área pública: início com destaque aleatório, pesquisa, filtro, ordenação e paginação de veterinários/especialidades, páginas de detalhe e contactos.
-- Pedidos públicos de consulta: o tutor escolhe animal, especialidade, data/hora pretendidas e, opcionalmente, veterinário; cada pedido fica pendente até confirmação pela clínica.
-- Área autenticada: conta pessoal e painel reservado.
+- Pedidos de consulta: utilizadores autenticados escolhem animal, especialidade e data/hora pretendidas e, opcionalmente, veterinário; cada pedido fica associado à conta e pendente até confirmação pela clínica. Cada utilizador consulta e cancela apenas os seus pedidos pendentes.
+- Área autenticada: conta pessoal, histórico dos próprios pedidos e painel reservado.
 - Administração: CRUD de especialidades e veterinários, lista de pedidos de consulta e atualização dos estados pendente/confirmado/cancelado; os visitantes e utilizadores autenticados sem papel `admin` não podem gerir dados.
 - MySQL: `especialidades` (1) → (N) `veterinarios`; veterinários têm descrição, imagem URL, email e dados de contacto.
 - Autenticação e registo seguem o fluxo Blade do Laravel Breeze; as vistas mantêm um layout comum e mostram o nome/logout após autenticação.
