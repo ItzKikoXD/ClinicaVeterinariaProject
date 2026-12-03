@@ -11,10 +11,15 @@ class DashboardController extends Controller
 {
     public function __invoke(): View
     {
-        return view('area.dashboard', [
+        $dados = [
             'totalVeterinarios' => Veterinario::count(),
             'totalEspecialidades' => Especialidade::count(),
-            'pedidosPendentes' => PedidoConsulta::where('estado', 'pendente')->count(),
-        ]);
+        ];
+
+        if (auth()->user()->role === 'admin') {
+            $dados['pedidosPendentes'] = PedidoConsulta::where('estado', 'pendente')->count();
+        }
+
+        return view('area.dashboard', $dados);
     }
 }
