@@ -55,7 +55,7 @@ As relações estão definidas nas migrations e nos modelos Eloquent. Uma conta 
 
 ### Área reservada e administração
 
-O registo e o login são implementados com o fluxo Blade do Laravel Breeze. Um registo público recebe sempre o papel `user`; não é possível escolher o papel de administrador no formulário.
+O registo e o login seguem o scaffold Blade do Laravel Breeze, adaptado ao layout VetCare. O login valida credenciais e limita tentativas. Um registo público recebe sempre o papel `user`; não é possível escolher o papel de administrador no formulário.
 
 Utilizadores autenticados acedem à sua área reservada, podem pedir consultas e consultar/cancelar apenas os pedidos associados à sua conta. Apenas utilizadores com o papel `admin` podem criar, editar e eliminar especialidades e veterinários, bem como consultar e gerir todos os pedidos de consulta.
 

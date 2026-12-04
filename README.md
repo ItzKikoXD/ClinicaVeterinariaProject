@@ -9,7 +9,7 @@ Portal Laravel MVC para apresentar a equipa clínica e as especialidades da VetC
 - Área autenticada: conta pessoal, histórico dos próprios pedidos e painel reservado.
 - Administração: CRUD de especialidades e veterinários, lista de pedidos de consulta e atualização dos estados pendente/confirmado/cancelado; os visitantes e utilizadores autenticados sem papel `admin` não podem gerir dados.
 - MySQL: `especialidades` (1) → (N) `veterinarios`; veterinários têm descrição, imagem URL, email e dados de contacto.
-- Autenticação e registo seguem o fluxo Blade do Laravel Breeze; as vistas mantêm um layout comum e mostram o nome/logout após autenticação.
+- Autenticação segue o scaffold Blade do Laravel Breeze, adaptado ao layout VetCare; o login usa `LoginRequest` com validação e limitação de tentativas. O papel `admin` é atribuído apenas pelo seeder, nunca pelo formulário público.
 - Cloudinary Widget para alojar fotografias dos veterinários.
 
 ## Execução local
