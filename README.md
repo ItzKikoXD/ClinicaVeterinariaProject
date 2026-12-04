@@ -1,39 +1,45 @@
 # VetCare — Clínica Veterinária
 
-Portal Laravel MVC para apresentar a equipa clínica e as especialidades da VetCare. A pasta `Exemplo/` contém apenas material de referência do enunciado; o projeto está na raiz.
+A VetCare é uma aplicação web para apresentar os serviços de uma clínica veterinária e gerir veterinários, especialidades e pedidos de consulta. Foi desenvolvida em Laravel com o tema de uma clínica veterinária.
 
-## Funcionalidades previstas
+## Funcionalidades
 
-- Área pública: início com destaque aleatório, pesquisa, filtro, ordenação e paginação de veterinários/especialidades, páginas de detalhe e contactos.
-- Pedidos de consulta: utilizadores autenticados escolhem animal, especialidade e data/hora pretendidas e, opcionalmente, veterinário; cada pedido fica associado à conta e pendente até confirmação pela clínica. Cada utilizador consulta e cancela apenas os seus pedidos pendentes.
-- Área autenticada: conta pessoal, histórico dos próprios pedidos e painel reservado.
-- Administração: CRUD de especialidades e veterinários, lista de pedidos de consulta e atualização dos estados pendente/confirmado/cancelado; os visitantes e utilizadores autenticados sem papel `admin` não podem gerir dados.
-- MySQL: `especialidades` (1) → (N) `veterinarios`; veterinários têm descrição, imagem URL, email e dados de contacto.
-- Autenticação segue o scaffold Blade do Laravel Breeze, adaptado ao layout VetCare; o login usa `LoginRequest` com validação e limitação de tentativas. O papel `admin` é atribuído apenas pelo seeder, nunca pelo formulário público.
-- Cloudinary Widget para alojar fotografias dos veterinários.
+### Área pública
 
-## Execução local
+- Página inicial com destaques aleatórios de veterinários e especialidades.
+- Listagem e páginas de detalhe de veterinários e especialidades.
+- Pesquisa, filtros, ordenação e paginação das listagens.
+- Informação e formulário de contacto.
+- Registo e início de sessão de utilizadores.
 
-Requisitos: PHP 8.3+, Composer, extensões `pdo_mysql`, `mbstring`, `openssl` e MySQL. A folha de estilos está servida diretamente de `public/css`, por isso não é necessário um passo de compilação frontend.
+### Área reservada
 
-```sh
-composer install
-cp .env.example .env
-php artisan key:generate
-php artisan migrate --seed
-php artisan serve
-```
+- Os utilizadores autenticados podem pedir consultas e consultar ou cancelar os seus próprios pedidos pendentes.
+- Os pedidos ficam associados à conta que os criou.
+- A área de administração é exclusiva a utilizadores com o papel de administrador.
+- O administrador pode criar, consultar, editar e eliminar veterinários e especialidades, bem como consultar pedidos de consulta e atualizar o seu estado.
 
-Configurar no `.env` a ligação MySQL, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_UPLOAD_PRESET` e `ADMIN_PASSWORD`. O seeder cria a conta administrativa com `ADMIN_EMAIL`/`ADMIN_PASSWORD` quando a palavra-passe está definida; definir uma palavra-passe forte antes de executar em produção. Registos públicos recebem sempre o papel `user`. O formulário de contacto envia para `MAIL_FROM_ADDRESS`; o mailer de exemplo usa `log`, portanto configurar SMTP (`MAIL_MAILER=smtp` e credenciais `MAIL_*`) para entrega real.
+## Modelos e relação
 
-## Deploy
+- **Especialidade**: contém a informação de uma área de atendimento da clínica.
+- **Veterinário**: contém os dados profissionais e de contacto de um membro da equipa e pertence a uma especialidade.
+- **Relação**: uma especialidade pode ter vários veterinários; cada veterinário pertence a uma especialidade.
+- **Pedido de consulta**: guarda os dados do pedido, o estado e a relação com o utilizador que o submeteu.
 
-1. Criar uma base MySQL no Aiven e preencher as credenciais no serviço Render. Aiven pode exigir TLS; disponibilizar o certificado CA como secret file e definir `MYSQL_ATTR_SSL_CA` para o respetivo caminho.
-2. Criar um upload preset unsigned no Cloudinary e definir as duas variáveis `CLOUDINARY_*`.
-3. Enviar o repositório para GitHub, ligar o repositório ao Render e usar o `render.yaml`/Dockerfile.
-4. No arranque, o contentor executa `migrate --seed` automaticamente contra Aiven. Confirmar `APP_URL` e registar a URL pública.
-5. Criar credenciais de teste e incluí-las no email de entrega apenas depois de confirmar o funcionamento do serviço.
+As páginas públicas apresentam listas e detalhes de especialidades e veterinários. Os formulários de administração permitem gerir ambos os modelos.
+
+## Tecnologias e serviços
+
+- Laravel, PHP e Blade.
+- MySQL alojado no Aiven.
+- Render para alojamento da aplicação.
+- Cloudinary para alojar fotografias dos veterinários.
+- Autenticação com permissões distintas para utilizadores e administradores.
+
+## Publicação
+
+A aplicação é publicada no Render e utiliza a base de dados MySQL do Aiven. Durante a criação do contentor, o Dockerfile instala as dependências da aplicação. No arranque, executa automaticamente as migrações e os seeders antes de iniciar o servidor web. As fotografias dos veterinários são carregadas para o Cloudinary. As credenciais e chaves são configuradas como variáveis de ambiente no serviço Render e não devem ser guardadas no repositório.
 
 ## Relatório
 
-Consultar [relatorio/mini-relatorio.md](relatorio/mini-relatorio.md). Completar identificação do aluno, log diário, links de deploy/GitHub e anexar uma exportação PDF conforme o modelo de capa académico indicado no enunciado.
+O relatório do projeto encontra-se em [relatorio/mini-relatorio.md](relatorio/mini-relatorio.md).
