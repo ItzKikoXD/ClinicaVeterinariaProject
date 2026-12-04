@@ -40,6 +40,3 @@ As páginas públicas apresentam listas e detalhes de especialidades e veteriná
 
 A aplicação é publicada no Render e utiliza a base de dados MySQL do Aiven. Durante a criação do contentor, o Dockerfile instala as dependências da aplicação. No arranque, executa automaticamente as migrações e os seeders antes de iniciar o servidor web. As fotografias dos veterinários são carregadas para o Cloudinary. As credenciais e chaves são configuradas como variáveis de ambiente no serviço Render e não devem ser guardadas no repositório.
 
-## Relatório
-
-O relatório do projeto encontra-se em [relatorio/mini-relatorio.md](relatorio/mini-relatorio.md).
